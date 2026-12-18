@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Beril - Renkler ve Hayvanlar</title>
+  <title>Beril - Renkli Evine Götür</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -15,41 +15,41 @@
       align-items: center;
       justify-content: space-between;
       padding: 18px;
-      gap: 12px;
+      gap: 14px;
     }
     .top-bar {
-      width: min(760px, 100%);
+      width: min(820px, 100%);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       padding: 12px 18px;
       border-radius: 24px;
       box-shadow: 0 6px 16px rgba(0,0,0,0.08);
       flex-wrap: wrap;
     }
-    .score-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge { padding: 6px 14px; border-radius: 16px; font-size: 21px; font-weight: bold; }
+    .score-group, .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { padding: 6px 14px; border-radius: 16px; font-size: 20px; font-weight: bold; }
     .badge.correct { background: #dcfce7; color: #15803d; }
     .badge.wrong { background: #fee2e2; color: #b91c1c; }
-    .badge.pool { background: #e0e7ff; color: #3730a3; font-size: 16px; }
-    .actions { display: flex; align-items: center; gap: 8px; }
+    .badge.album { background: #fef3c7; color: #92400e; cursor: pointer; border: none; }
     .btn { border: none; border-radius: 18px; padding: 10px 15px; font-size: 17px; font-weight: bold; cursor: pointer; }
     .sound-btn { background: #38bdf8; color: white; }
+    .sound-btn.muted { background: #94a3b8; }
     .reset-btn { background: #e2e8f0; color: #475569; }
     .stage {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 10px;
       margin: auto 0;
       width: 100%;
     }
     .animal-card {
-      width: 240px;
-      height: 240px;
+      width: 235px;
+      height: 235px;
       background: white;
       border-radius: 40px;
       display: flex;
@@ -58,63 +58,51 @@
       justify-content: center;
       box-shadow: 0 14px 30px rgba(0,0,0,0.12);
       border: 10px solid #cbd5e1;
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s;
-      cursor: pointer;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s;
     }
-    .animal-emoji { font-size: 116px; line-height: 1; }
-    .animal-label { margin-top: 8px; font-size: 25px; font-weight: bold; color: #1e293b; }
-    .voice-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      width: min(680px, 100%);
-    }
-    .rec-btn {
-      background: #7c3aed;
-      color: white;
-      border: 6px solid #ede9fe;
-      border-radius: 999px;
-      padding: 14px 28px;
-      font-size: 21px;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 10px 22px rgba(124, 58, 237, 0.25);
-      transition: transform 0.15s;
-    }
-    .rec-btn:active { transform: scale(0.95); }
-    .rec-btn.recording {
-      background: #dc2626;
-      border-color: #fee2e2;
-      animation: pulse 1s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-    .status-text {
-      background: rgba(255,255,255,0.94);
-      padding: 8px 16px;
+    .animal-card:active { cursor: grabbing; transform: scale(1.04); }
+    .animal-emoji { font-size: 112px; line-height: 1; }
+    .animal-label { margin-top: 8px; font-size: 24px; font-weight: bold; color: #1e293b; }
+    .helper-text {
+      background: rgba(255,255,255,0.9);
+      padding: 8px 18px;
       border-radius: 16px;
       font-size: 16px;
       color: #334155;
-      text-align: center;
     }
-    .approve-bar {
-      display: none;
+    .homes {
+      width: min(820px, 100%);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 6px;
+    }
+    .home-card {
+      height: 148px;
+      border-radius: 32px;
+      border: 7px solid #ffffff;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.14);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      background: rgba(255,255,255,0.96);
-      padding: 10px 16px;
-      border-radius: 22px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      gap: 6px;
+      transition: transform 0.16s, box-shadow 0.16s;
     }
-    .approve-bar.show { display: flex; }
-    .approve-ok { background: #16a34a; color: white; font-size: 18px; padding: 12px 18px; }
-    .approve-no { background: #dc2626; color: white; font-size: 18px; padding: 12px 18px; }
-    .replay-btn { background: #e0f2fe; color: #0369a1; font-size: 17px; padding: 12px 16px; }
+    .home-card.light-color { border-color: #94a3b8; }
+    .home-card.drag-over { transform: scale(1.05); box-shadow: 0 0 0 6px rgba(56,189,248,0.65); }
+    .home-roof { font-size: 38px; line-height: 1; }
+    .home-label {
+      background: rgba(255,255,255,0.94);
+      padding: 5px 16px;
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #0f172a;
+    }
     .bounce { animation: bounce 0.6s ease; }
     .shake { animation: shake 0.4s ease; }
     @keyframes bounce {
@@ -126,35 +114,6 @@
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-14px); }
       75% { transform: translateX(14px); }
-    }
-    .choices {
-      width: min(760px, 100%);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-bottom: 6px;
-    }
-    .color-btn {
-      height: 116px;
-      border-radius: 30px;
-      border: 7px solid #ffffff;
-      box-shadow: 0 10px 22px rgba(0,0,0,0.14);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.15s;
-    }
-    .color-btn.light-color { border-color: #94a3b8; }
-    .color-btn:active { transform: scale(0.93); }
-    .color-name {
-      background: rgba(255,255,255,0.94);
-      padding: 5px 14px;
-      border-radius: 12px;
-      font-size: 19px;
-      font-weight: bold;
-      color: #0f172a;
     }
     .feedback-banner {
       position: fixed;
@@ -171,11 +130,58 @@
       transition: opacity 0.2s, transform 0.25s;
       z-index: 9999;
       box-shadow: 0 16px 36px rgba(0,0,0,0.3);
-      text-align: center;
     }
     .feedback-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     .feedback-banner.ok { background: #16a34a; }
     .feedback-banner.no { background: #dc2626; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 10000;
+    }
+    .modal.show { display: flex; }
+    .modal-card {
+      background: #fff;
+      width: min(680px, 100%);
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 30px;
+      padding: 22px;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.28);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 12px;
+    }
+    .sticker {
+      background: #f8fafc;
+      border: 3px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 12px 8px;
+      text-align: center;
+      opacity: 0.4;
+      filter: grayscale(1);
+    }
+    .sticker.unlocked {
+      opacity: 1;
+      filter: none;
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+    .sticker-emoji { font-size: 42px; }
+    .sticker-name { font-size: 13px; font-weight: bold; margin-top: 4px; color: #1e293b; }
   </style>
 </head>
 <body>
@@ -184,33 +190,34 @@
     <div class="score-group">
       <div class="badge correct" id="correctScore">✅ 0</div>
       <div class="badge wrong" id="wrongScore">❌ 0</div>
-      <div class="badge pool">🐾 20 Hayvan</div>
+      <button class="badge album" id="albumBtn">📘 Albüm: 0/20</button>
     </div>
     <div class="actions">
-      <button class="btn sound-btn" id="repeatBtn">🔊 Soru</button>
+      <button class="btn sound-btn" id="soundToggle">🔊 Ses Açık</button>
       <button class="btn reset-btn" id="resetBtn" title="Skoru Sıfırla">🔄</button>
     </div>
   </div>
 
   <div class="stage">
-    <div class="animal-card" id="animalCard">
+    <div class="animal-card" id="animalCard" draggable="true">
       <div class="animal-emoji" id="animalEmoji">🐸</div>
       <div class="animal-label" id="animalName">Kurbağa</div>
     </div>
-
-    <div class="voice-box">
-      <button class="rec-btn" id="recBtn">🎙️ Söyle & Dinle</button>
-      <div class="status-text" id="statusText">Rengini ve adını söyle ya da alttaki renge dokun</div>
-      <div class="approve-bar" id="approveBar">
-        <button class="btn replay-btn" id="replayBtn">▶️ Tekrar Dinle</button>
-        <button class="btn approve-ok" id="approveOk">✅ Doğru</button>
-        <button class="btn approve-no" id="approveNo">❌ Yanlış</button>
-      </div>
-    </div>
+    <div class="helper-text" id="helperText">Hayvanı kendi renkli evine sürükle veya eve dokun</div>
   </div>
 
-  <div class="choices" id="choices"></div>
-  <div class="feedback-banner" id="banner">DOĞRU!</div>
+  <div class="homes" id="homes"></div>
+  <div class="feedback-banner" id="banner">HARİKA!</div>
+
+  <div class="modal" id="albumModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Beril'in Hayvan Albümü</h2>
+        <button class="btn reset-btn" id="closeModal">✕</button>
+      </div>
+      <div class="album-grid" id="albumGrid"></div>
+    </div>
+  </div>
 
   <script>
     const ITEMS = [
@@ -236,139 +243,125 @@
       { id: "fil", animal: "Fil", emoji: "🐘", colorName: "Gri", hex: "#6b7280", light: false }
     ];
 
+    const STORAGE_KEY = "beril_album_v1";
+    let unlocked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
     let correctCount = 0;
     let wrongCount = 0;
     let currentItem = null;
     let locked = false;
+    let soundEnabled = true;
     let bannerTimer = null;
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let recordedAudio = null;
-    let autoStopTimer = null;
 
     const animalCard = document.getElementById("animalCard");
     const animalEmoji = document.getElementById("animalEmoji");
     const animalName = document.getElementById("animalName");
-    const choicesEl = document.getElementById("choices");
+    const homesEl = document.getElementById("homes");
     const correctScoreEl = document.getElementById("correctScore");
     const wrongScoreEl = document.getElementById("wrongScore");
-    const recBtn = document.getElementById("recBtn");
-    const statusText = document.getElementById("statusText");
-    const approveBar = document.getElementById("approveBar");
-    const replayBtn = document.getElementById("replayBtn");
-    const approveOk = document.getElementById("approveOk");
-    const approveNo = document.getElementById("approveNo");
-    const bannerEl = document.getElementById("banner");
-    const repeatBtn = document.getElementById("repeatBtn");
+    const albumBtn = document.getElementById("albumBtn");
+    const albumModal = document.getElementById("albumModal");
+    const albumGrid = document.getElementById("albumGrid");
+    const closeModal = document.getElementById("closeModal");
+    const soundToggle = document.getElementById("soundToggle");
     const resetBtn = document.getElementById("resetBtn");
+    const bannerEl = document.getElementById("banner");
 
-    function updateScoreUI() {
+    function updateUI() {
       correctScoreEl.textContent = `✅ ${correctCount}`;
       wrongScoreEl.textContent = `❌ ${wrongCount}`;
+      albumBtn.textContent = `📘 Albüm: ${unlocked.size}/${ITEMS.length}`;
     }
 
     function speak(text) {
-      if (!("speechSynthesis" in window)) return;
+      if (!soundEnabled || !("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "tr-TR";
       utter.rate = 0.95;
-      utter.pitch = 1.12;
+      utter.pitch = 1.15;
       window.speechSynthesis.speak(utter);
     }
 
-    function showBanner(text, mode, duration = 1500) {
-      clearTimeout(bannerTimer);
-      bannerEl.textContent = text;
-      bannerEl.className = `feedback-banner show ${mode}`;
-      bannerTimer = setTimeout(() => bannerEl.classList.remove("show"), duration);
+    function playTone(ok) {
+      if (!soundEnabled) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      if (ok) {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12);
+        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.24);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.start(); osc.stop(ctx.currentTime + 0.45);
+      } else {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(220, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(165, ctx.currentTime + 0.24);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.26);
+        osc.start(); osc.stop(ctx.currentTime + 0.26);
+      }
     }
 
-    function recordResult(isCorrect, spokenFeedback) {
-      if (locked) return;
-      locked = true;
-      approveBar.classList.remove("show");
+    function showBanner(text, ok) {
+      clearTimeout(bannerTimer);
+      bannerEl.textContent = text;
+      bannerEl.className = `feedback-banner show ${ok ? "ok" : "no"}`;
+      bannerTimer = setTimeout(() => bannerEl.classList.remove("show"), 1350);
+    }
 
-      if (isCorrect) {
+    function handleHomeChoice(homeColor) {
+      if (locked) return;
+      if (homeColor === currentItem.colorName) {
+        locked = true;
         correctCount++;
-        updateScoreUI();
+        unlocked.add(currentItem.id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlocked]));
+        updateUI();
+
         animalCard.style.borderColor = currentItem.hex;
         animalCard.classList.remove("bounce");
         void animalCard.offsetWidth;
         animalCard.classList.add("bounce");
-        showBanner("DOĞRU! 🎉", "ok", 1600);
-        speak(spokenFeedback || `Aferin! ${currentItem.colorName} ${currentItem.animal}!`);
-        setTimeout(nextRound, 1800);
+        playTone(true);
+        showBanner("HARİKA! 🎉", true);
+        speak(`Aferin! ${currentItem.colorName} evine geldi!`);
+        setTimeout(nextRound, 1650);
       } else {
         wrongCount++;
-        updateScoreUI();
-        animalCard.style.borderColor = "#dc2626";
+        updateUI();
         animalCard.classList.remove("shake");
         void animalCard.offsetWidth;
         animalCard.classList.add("shake");
-        showBanner("YANLIŞ ❌", "no", 1400);
-        speak(spokenFeedback || `Tekrar deneyelim! Bu ${currentItem.colorName} ${currentItem.animal}.`);
-        setTimeout(() => {
-          animalCard.style.borderColor = "#cbd5e1";
-          locked = false;
-        }, 1450);
+        playTone(false);
+        showBanner("TEKRAR DENE", false);
+        speak(`Bu ${homeColor} ev. ${currentItem.colorName} evi hangisi?`);
       }
     }
 
-    async function toggleRecord() {
-      if (locked) return;
-
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        clearTimeout(autoStopTimer);
-        mediaRecorder.stop();
-        return;
-      }
-
-      try {
-        window.speechSynthesis?.cancel();
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) audioChunks.push(e.data);
-        };
-
-        mediaRecorder.onstop = () => {
-          stream.getTracks().forEach(t => t.stop());
-          recBtn.classList.remove("recording");
-          recBtn.textContent = "🎙️ Söyle & Dinle";
-
-          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-          const url = URL.createObjectURL(blob);
-          recordedAudio = new Audio(url);
-          recordedAudio.play().catch(() => {});
-
-          approveBar.classList.add("show");
-          statusText.textContent = `Cevap: "${currentItem.colorName} ${currentItem.animal}" — Doğru mu söyledi?`;
-        };
-
-        mediaRecorder.start();
-        approveBar.classList.remove("show");
-        recBtn.classList.add("recording");
-        recBtn.textContent = "⏹️ Bitir";
-        statusText.textContent = "Dinliyorum... rengini ve adını söyle!";
-
-        autoStopTimer = setTimeout(() => {
-          if (mediaRecorder && mediaRecorder.state === "recording") {
-            mediaRecorder.stop();
-          }
-        }, 5000);
-      } catch (e) {
-        statusText.textContent = "Mikrofon açılamadı; alttaki renk kartına dokunabilirsin.";
-      }
+    function renderAlbum() {
+      albumGrid.innerHTML = "";
+      ITEMS.forEach(item => {
+        const isOpen = unlocked.has(item.id);
+        const div = document.createElement("div");
+        div.className = `sticker ${isOpen ? "unlocked" : ""}`;
+        div.innerHTML = `
+          <div class="sticker-emoji">${isOpen ? item.emoji : "❓"}</div>
+          <div class="sticker-name">${item.animal}</div>
+        `;
+        albumGrid.appendChild(div);
+      });
     }
 
     function nextRound() {
       locked = false;
       animalCard.style.borderColor = "#cbd5e1";
-      approveBar.classList.remove("show");
-      statusText.textContent = "Rengini ve adını söyle ya da alttaki renge dokun";
 
       let next;
       do {
@@ -379,53 +372,57 @@
       animalEmoji.textContent = currentItem.emoji;
       animalName.textContent = currentItem.animal;
 
-      const uniqueByColor = [];
-      const seenColors = new Set([currentItem.colorName]);
-      const shuffled = ITEMS.filter(item => item.colorName !== currentItem.colorName)
-        .sort(() => Math.random() - 0.5);
-
+      const distractors = [];
+      const seen = new Set([currentItem.colorName]);
+      const shuffled = ITEMS.filter(i => i.colorName !== currentItem.colorName).sort(() => Math.random() - 0.5);
       for (const item of shuffled) {
-        if (!seenColors.has(item.colorName)) {
-          seenColors.add(item.colorName);
-          uniqueByColor.push(item);
+        if (!seen.has(item.colorName)) {
+          seen.add(item.colorName);
+          distractors.push(item);
         }
-        if (uniqueByColor.length === 2) break;
+        if (distractors.length === 2) break;
       }
 
-      const options = [currentItem, ...uniqueByColor].sort(() => Math.random() - 0.5);
+      const homes = [currentItem, ...distractors].sort(() => Math.random() - 0.5);
+      homesEl.innerHTML = "";
 
-      choicesEl.innerHTML = "";
-      options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.className = `color-btn ${opt.light ? "light-color" : ""}`;
-        btn.style.backgroundColor = opt.hex;
-        btn.innerHTML = `<span class="color-name">${opt.colorName}</span>`;
-        btn.onclick = () => {
-          if (opt.colorName === currentItem.colorName) {
-            recordResult(true, `Aferin! ${currentItem.colorName} ${currentItem.animal}!`);
-          } else {
-            recordResult(false, `Bu ${opt.colorName}. Tekrar deneyelim!`);
-          }
-        };
-        choicesEl.appendChild(btn);
+      homes.forEach(h => {
+        const card = document.createElement("button");
+        card.className = `home-card ${h.light ? "light-color" : ""}`;
+        card.style.backgroundColor = h.hex;
+        card.innerHTML = `<div class="home-roof">🏠</div><div class="home-label">${h.colorName} Ev</div>`;
+
+        card.onclick = () => handleHomeChoice(h.colorName);
+        card.ondragover = (e) => { e.preventDefault(); card.classList.add("drag-over"); };
+        card.ondragleave = () => card.classList.remove("drag-over");
+        card.ondrop = (e) => { e.preventDefault(); card.classList.remove("drag-over"); handleHomeChoice(h.colorName); };
+
+        homesEl.appendChild(card);
       });
 
-      speak("Bu hangi renk ve hangi hayvan?");
+      speak(`${currentItem.animal} hangi renge gider?`);
     }
 
-    recBtn.onclick = toggleRecord;
-    replayBtn.onclick = () => { if (recordedAudio) { recordedAudio.currentTime = 0; recordedAudio.play(); } };
-    approveOk.onclick = () => recordResult(true, `Aferin! ${currentItem.colorName} ${currentItem.animal}!`);
-    approveNo.onclick = () => recordResult(false, `Tekrar deneyelim! Bu ${currentItem.colorName} ${currentItem.animal}.`);
-    animalCard.onclick = () => speak("Bu hangi renk ve hangi hayvan?");
-    repeatBtn.onclick = () => speak("Bu hangi renk ve hangi hayvan?");
+    albumBtn.onclick = () => { renderAlbum(); albumModal.classList.add("show"); };
+    closeModal.onclick = () => albumModal.classList.remove("show");
+    albumModal.onclick = (e) => { if (e.target === albumModal) albumModal.classList.remove("show"); };
+
+    soundToggle.onclick = () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔊 Ses Açık" : "🔇 Sessiz";
+      soundToggle.classList.toggle("muted", !soundEnabled);
+    };
+
     resetBtn.onclick = () => {
       correctCount = 0;
       wrongCount = 0;
-      updateScoreUI();
+      updateUI();
       nextRound();
     };
 
+    animalCard.onclick = () => speak(`${currentItem.animal} hangi renge gider?`);
+
+    updateUI();
     nextRound();
   </script>
 </body>
