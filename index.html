@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Beril - Sesli Renkler ve Hayvanlar (20 Hayvan)</title>
+  <title>Beril - Sesli Renkler ve Hayvanlar</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -23,31 +23,19 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       padding: 12px 18px;
       border-radius: 24px;
       box-shadow: 0 6px 16px rgba(0,0,0,0.08);
       flex-wrap: wrap;
     }
     .score-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge {
-      padding: 6px 14px;
-      border-radius: 16px;
-      font-size: 20px;
-      font-weight: bold;
-    }
+    .badge { padding: 6px 14px; border-radius: 16px; font-size: 20px; font-weight: bold; }
     .badge.correct { background: #dcfce7; color: #15803d; }
     .badge.wrong { background: #fee2e2; color: #b91c1c; }
     .badge.pool { background: #e0e7ff; color: #3730a3; font-size: 17px; }
     .actions { display: flex; align-items: center; gap: 8px; }
-    .btn {
-      border: none;
-      border-radius: 18px;
-      padding: 10px 15px;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .btn { border: none; border-radius: 18px; padding: 10px 15px; font-size: 17px; font-weight: bold; cursor: pointer; }
     .sound-btn { background: #38bdf8; color: white; }
     .reset-btn { background: #e2e8f0; color: #475569; }
     .stage {
@@ -55,13 +43,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       margin: auto 0;
       width: 100%;
     }
     .animal-card {
-      width: 245px;
-      height: 245px;
+      width: 235px;
+      height: 235px;
       background: white;
       border-radius: 40px;
       display: flex;
@@ -73,40 +61,61 @@
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s;
       cursor: pointer;
     }
-    .animal-emoji { font-size: 118px; line-height: 1; }
-    .animal-label { margin-top: 8px; font-size: 25px; font-weight: bold; color: #1e293b; }
+    .animal-emoji { font-size: 112px; line-height: 1; }
+    .animal-label { margin-top: 8px; font-size: 24px; font-weight: bold; color: #1e293b; }
     .mic-row {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      width: min(680px, 100%);
+      width: min(700px, 100%);
     }
+    .mic-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
     .mic-btn {
       background: #16a34a;
       color: white;
-      border: 6px solid #dcfce7;
+      border: 5px solid #dcfce7;
       border-radius: 999px;
-      padding: 14px 28px;
-      font-size: 22px;
+      padding: 12px 24px;
+      font-size: 20px;
       font-weight: bold;
       cursor: pointer;
-      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28);
-      transition: transform 0.15s, background 0.2s;
+      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.25);
     }
-    .mic-btn.listening {
-      background: #dc2626;
-      animation: pulse 1s infinite;
+    .mic-btn.listening { background: #dc2626; animation: pulse 1s infinite; }
+    .sub-btn {
+      background: #0f172a;
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
     }
+    .rec-btn { background: #7c3aed; }
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
     }
+    .meter-wrap {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      transition: width 0.08s linear;
+    }
     .transcript {
-      background: rgba(255,255,255,0.95);
+      background: rgba(255,255,255,0.96);
       padding: 10px 16px;
       border-radius: 16px;
-      font-size: 17px;
+      font-size: 16px;
       color: #0f172a;
       min-height: 44px;
       width: 100%;
@@ -116,6 +125,19 @@
       text-align: center;
       border: 2px solid #cbd5e1;
     }
+    .parent-approve {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(255,255,255,0.92);
+      padding: 8px 14px;
+      border-radius: 18px;
+    }
+    .parent-approve.show { display: flex; }
+    .approve-ok { background: #16a34a; color: #fff; }
+    .approve-no { background: #dc2626; color: #fff; }
     .bounce { animation: bounce 0.6s ease; }
     .shake { animation: shake 0.4s ease; }
     @keyframes bounce {
@@ -136,7 +158,7 @@
       margin-bottom: 6px;
     }
     .color-btn {
-      height: 118px;
+      height: 112px;
       border-radius: 30px;
       border: 7px solid #ffffff;
       box-shadow: 0 10px 22px rgba(0,0,0,0.14);
@@ -202,8 +224,18 @@
     </div>
 
     <div class="mic-row">
-      <button class="mic-btn" id="micBtn">🎤 Söyle</button>
+      <div class="mic-controls">
+        <button class="mic-btn" id="micBtn">🎤 Söyle</button>
+        <button class="sub-btn rec-btn" id="recBtn">🎙️ Kaydet & Dinlet</button>
+        <button class="sub-btn" id="levelBtn">🎚️ Sinyal Ölç</button>
+      </div>
+      <div class="meter-wrap"><div class="meter-fill" id="meterFill"></div></div>
       <div class="transcript" id="transcript">Rengini ve adını söyle (ör: "yeşil kurbağa")</div>
+      <div class="parent-approve" id="parentApprove">
+        <audio id="audioPlayback" controls></audio>
+        <button class="btn approve-ok" id="approveOk">✅ Doğru Söyledi</button>
+        <button class="btn approve-no" id="approveNo">❌ Yanlış Söyledi</button>
+      </div>
     </div>
   </div>
 
@@ -241,7 +273,10 @@
     let recognition = null;
     let isListening = false;
     let gotFinalResult = false;
+    let listenTimeout = null;
     let bannerTimer = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
 
     const animalCard = document.getElementById("animalCard");
     const animalEmoji = document.getElementById("animalEmoji");
@@ -251,16 +286,19 @@
     const wrongScoreEl = document.getElementById("wrongScore");
     const transcriptEl = document.getElementById("transcript");
     const micBtn = document.getElementById("micBtn");
+    const recBtn = document.getElementById("recBtn");
+    const levelBtn = document.getElementById("levelBtn");
+    const meterFill = document.getElementById("meterFill");
+    const parentApprove = document.getElementById("parentApprove");
+    const audioPlayback = document.getElementById("audioPlayback");
+    const approveOk = document.getElementById("approveOk");
+    const approveNo = document.getElementById("approveNo");
     const bannerEl = document.getElementById("banner");
     const repeatBtn = document.getElementById("repeatBtn");
     const resetBtn = document.getElementById("resetBtn");
 
     function normalizeTr(str) {
-      return (str || "")
-        .toLowerCase()
-        .replace(/[^\p{L}\s]/gu, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+      return (str || "").toLowerCase().replace(/[^\p{L}\s]/gu, " ").replace(/\s+/g, " ").trim();
     }
 
     function updateScoreUI() {
@@ -288,6 +326,7 @@
     function recordResult(isCorrect, spokenFeedback) {
       if (locked) return;
       locked = true;
+      parentApprove.classList.remove("show");
 
       if (isCorrect) {
         correctCount++;
@@ -318,7 +357,6 @@
     function evaluateSpeech(rawText) {
       const text = normalizeTr(rawText);
       transcriptEl.textContent = `Duyulan: "${rawText}"`;
-
       const hasColor = currentItem.colorAliases.some(alias => text.includes(normalizeTr(alias)));
       const hasAnimal = currentItem.aliases.some(alias => text.includes(normalizeTr(alias)));
 
@@ -338,7 +376,6 @@
       if (!SR) {
         micBtn.disabled = true;
         micBtn.textContent = "🎤 Desteklenmiyor";
-        transcriptEl.textContent = "Bu tarayıcıda ses tanıma yok; alttaki renk kartlarına dokunabilirsin.";
         return;
       }
 
@@ -353,6 +390,14 @@
         micBtn.classList.add("listening");
         micBtn.textContent = "🛑 Dinleniyor...";
         transcriptEl.textContent = "Seni dinliyorum...";
+        clearTimeout(listenTimeout);
+        listenTimeout = setTimeout(() => {
+          if (isListening && !gotFinalResult) {
+            recognition.stop();
+            transcriptEl.textContent = "Ses tanıma yanıt vermedi. 'Kaydet & Dinlet' veya renk kartını kullanabilirsin.";
+            showBanner("YANIT YOK ⚠️", "warn", 1700);
+          }
+        }, 7000);
       };
 
       recognition.onresult = (event) => {
@@ -360,58 +405,103 @@
         let finalText = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const res = event.results[i];
-          if (res.isFinal) {
-            finalText += res[0].transcript + " ";
-          } else {
-            interim += res[0].transcript + " ";
-          }
+          if (res.isFinal) finalText += res[0].transcript + " ";
+          else interim += res[0].transcript + " ";
         }
-
-        if (interim.trim()) {
-          transcriptEl.textContent = `Duyuluyor: "${interim.trim()}"`;
-        }
-
+        if (interim.trim()) transcriptEl.textContent = `Duyuluyor: "${interim.trim()}"`;
         if (finalText.trim()) {
           gotFinalResult = true;
+          clearTimeout(listenTimeout);
           recognition.stop();
           evaluateSpeech(finalText.trim());
         }
       };
 
-      recognition.onnomatch = () => {
-        gotFinalResult = true;
-        transcriptEl.textContent = "Sesi anlayamadım, tekrar dene.";
-        showBanner("ANLAŞILMADI ⚠️", "warn", 1400);
-      };
-
       recognition.onerror = (event) => {
         gotFinalResult = true;
-        if (event.error === "not-allowed") {
-          transcriptEl.textContent = "Mikrofon izni verilmedi. Tarayıcı ayarından izin ver.";
-          showBanner("MİKROFON İZNİ YOK", "warn", 2000);
-        } else if (event.error === "no-speech") {
-          transcriptEl.textContent = "Ses gelmedi, tekrar 'Söyle'ye bas.";
-          showBanner("SES GELMEDİ ⚠️", "warn", 1400);
-        } else {
-          transcriptEl.textContent = `Ses hatası (${event.error}). Tekrar dene.`;
-          showBanner("TEKRAR DENE ⚠️", "warn", 1400);
-        }
+        clearTimeout(listenTimeout);
+        transcriptEl.textContent = `Ses tanıma hatası: ${event.error}. 'Kaydet & Dinlet'i deneyebilirsin.`;
+        showBanner("HATA ⚠️", "warn", 1600);
       };
 
       recognition.onend = () => {
+        clearTimeout(listenTimeout);
         isListening = false;
         micBtn.classList.remove("listening");
         micBtn.textContent = "🎤 Söyle";
         if (!gotFinalResult && !locked) {
-          transcriptEl.textContent = "Kayıt bitti ama kelime gelmedi. Tekrar dene.";
-          showBanner("DUYULMADI ⚠️", "warn", 1400);
+          transcriptEl.textContent = "Kelime gelmedi. 'Kaydet & Dinlet' ile sesini dinleyip onaylayabilirsin.";
         }
       };
+    }
+
+    async function checkMicLevel() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        const src = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        let peak = 0;
+        const start = Date.now();
+        transcriptEl.textContent = "Mikrofon sinyali ölçülüyor... konuş.";
+
+        const timer = setInterval(() => {
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          if (avg > peak) peak = avg;
+          meterFill.style.width = `${Math.min(100, Math.round(avg * 2.2))}%`;
+
+          if (Date.now() - start > 2600) {
+            clearInterval(timer);
+            meterFill.style.width = "0%";
+            stream.getTracks().forEach(t => t.stop());
+            audioCtx.close();
+            transcriptEl.textContent = peak > 4
+              ? `Mikrofon ses alıyor (tepe: ${Math.round(peak)}), ama tarayıcı metne çevirmiyor.`
+              : "Mikrofon izni açık ama ses sinyali gelmiyor (giriş aygıtını kontrol et).";
+          }
+        }, 100);
+      } catch (e) {
+        transcriptEl.textContent = `Mikrofon erişim hatası: ${e.name}`;
+      }
+    }
+
+    async function toggleRecord() {
+      if (locked) return;
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          audioPlayback.src = URL.createObjectURL(blob);
+          parentApprove.classList.add("show");
+          recBtn.textContent = "🎙️ Kaydet & Dinlet";
+          transcriptEl.textContent = "Kayıt hazır: dinleyip doğru/yanlış say.";
+        };
+        mediaRecorder.start();
+        recBtn.textContent = "⏹️ Kaydı Bitir";
+        transcriptEl.textContent = "Ses kaydediliyor... (ör: yeşil kurbağa)";
+      } catch (e) {
+        transcriptEl.textContent = `Kayıt başlatılamadı: ${e.name}`;
+      }
     }
 
     function nextRound() {
       locked = false;
       animalCard.style.borderColor = "#cbd5e1";
+      parentApprove.classList.remove("show");
       transcriptEl.textContent = `Rengini ve adını söyle (ör: "yeşil kurbağa")`;
 
       let next;
@@ -459,19 +549,21 @@
 
     micBtn.onclick = () => {
       if (!recognition || locked) return;
-      if (isListening) {
-        recognition.stop();
-      } else {
+      if (isListening) recognition.stop();
+      else {
         try {
           window.speechSynthesis?.cancel();
           recognition.start();
         } catch (err) {
-          transcriptEl.textContent = "Mikrofon başlatılamadı, bir saniye sonra tekrar dene.";
-          showBanner("TEKRAR DENE ⚠️", "warn", 1400);
+          transcriptEl.textContent = "Mikrofon başlatılamadı, tekrar dene.";
         }
       }
     };
 
+    recBtn.onclick = toggleRecord;
+    levelBtn.onclick = checkMicLevel;
+    approveOk.onclick = () => recordResult(true, `Doğru! ${currentItem.colorName} ${currentItem.animal}!`);
+    approveNo.onclick = () => recordResult(false, `Yanlış. Bu ${currentItem.colorName} ${currentItem.animal}.`);
     animalCard.onclick = () => speak("Bu hangi renk ve hangi hayvan?");
     repeatBtn.onclick = () => speak("Bu hangi renk ve hangi hayvan?");
     resetBtn.onclick = () => {
@@ -486,33 +578,3 @@
   </script>
 </body>
 </html>
-// Mikrofon donanımının gerçekten ses alıp almadığını ölçen kısa test
-async function checkMicLevel() {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const src = audioCtx.createMediaStreamSource(stream);
-    const analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 256;
-    src.connect(analyser);
-    const data = new Uint8Array(analyser.frequencyBinCount);
-
-    let peak = 0;
-    const start = Date.now();
-    const timer = setInterval(() => {
-      analyser.getByteFrequencyData(data);
-      const avg = data.reduce((a, b) => a + b, 0) / data.length;
-      if (avg > peak) peak = avg;
-      if (Date.now() - start > 2500) {
-        clearInterval(timer);
-        stream.getTracks().forEach(t => t.stop());
-        audioCtx.close();
-        transcriptEl.textContent = peak > 4
-          ? `Mikrofon ses alıyor (tepe: ${Math.round(peak)}), ama tarayıcı metne çevirmiyor.`
-          : "Mikrofon izni açık ama ses sinyali gelmiyor (giriş aygıtını kontrol et).";
-      }
-    }, 100);
-  } catch (e) {
-    transcriptEl.textContent = `Mikrofon erişim hatası: ${e.name}`;
-  }
-}
