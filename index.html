@@ -82,7 +82,7 @@
       cursor: pointer;
       box-shadow: 0 10px 22px rgba(22, 163, 74, 0.25);
     }
-    .mic-btn.listening { background: #dc2626; animation: pulse 1s infinite; }
+    .mic-btn.recording { background: #dc2626; animation: pulse 1s infinite; }
     .sub-btn {
       background: #0f172a;
       color: white;
@@ -93,7 +93,6 @@
       font-weight: bold;
       cursor: pointer;
     }
-    .rec-btn { background: #7c3aed; }
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
@@ -125,19 +124,6 @@
       text-align: center;
       border: 2px solid #cbd5e1;
     }
-    .parent-approve {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      background: rgba(255,255,255,0.92);
-      padding: 8px 14px;
-      border-radius: 18px;
-    }
-    .parent-approve.show { display: flex; }
-    .approve-ok { background: #16a34a; color: #fff; }
-    .approve-no { background: #dc2626; color: #fff; }
     .bounce { animation: bounce 0.6s ease; }
     .shake { animation: shake 0.4s ease; }
     @keyframes bounce {
@@ -225,17 +211,11 @@
 
     <div class="mic-row">
       <div class="mic-controls">
-        <button class="mic-btn" id="micBtn">🎤 Söyle</button>
-        <button class="sub-btn rec-btn" id="recBtn">🎙️ Kaydet & Dinlet</button>
+        <button class="mic-btn" id="micBtn">🎤 Söyle & Kontrol Et</button>
         <button class="sub-btn" id="levelBtn">🎚️ Sinyal Ölç</button>
       </div>
       <div class="meter-wrap"><div class="meter-fill" id="meterFill"></div></div>
-      <div class="transcript" id="transcript">Rengini ve adını söyle (ör: "yeşil kurbağa")</div>
-      <div class="parent-approve" id="parentApprove">
-        <audio id="audioPlayback" controls></audio>
-        <button class="btn approve-ok" id="approveOk">✅ Doğru Söyledi</button>
-        <button class="btn approve-no" id="approveNo">❌ Yanlış Söyledi</button>
-      </div>
+      <div class="transcript" id="transcript">Bas, rengini ve adını söyle (ör: "yeşil kurbağa"), tekrar bas.</div>
     </div>
   </div>
 
@@ -270,13 +250,10 @@
     let wrongCount = 0;
     let currentItem = null;
     let locked = false;
-    let recognition = null;
-    let isListening = false;
-    let gotFinalResult = false;
-    let listenTimeout = null;
     let bannerTimer = null;
     let mediaRecorder = null;
     let audioChunks = [];
+    let autoStopTimer = null;
 
     const animalCard = document.getElementById("animalCard");
     const animalEmoji = document.getElementById("animalEmoji");
@@ -286,13 +263,8 @@
     const wrongScoreEl = document.getElementById("wrongScore");
     const transcriptEl = document.getElementById("transcript");
     const micBtn = document.getElementById("micBtn");
-    const recBtn = document.getElementById("recBtn");
     const levelBtn = document.getElementById("levelBtn");
     const meterFill = document.getElementById("meterFill");
-    const parentApprove = document.getElementById("parentApprove");
-    const audioPlayback = document.getElementById("audioPlayback");
-    const approveOk = document.getElementById("approveOk");
-    const approveNo = document.getElementById("approveNo");
     const bannerEl = document.getElementById("banner");
     const repeatBtn = document.getElementById("repeatBtn");
     const resetBtn = document.getElementById("resetBtn");
@@ -326,7 +298,6 @@
     function recordResult(isCorrect, spokenFeedback) {
       if (locked) return;
       locked = true;
-      parentApprove.classList.remove("show");
 
       if (isCorrect) {
         correctCount++;
@@ -371,68 +342,77 @@
       }
     }
 
-    function setupSpeechRecognition() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        micBtn.disabled = true;
-        micBtn.textContent = "🎤 Desteklenmiyor";
+    async function transcribeBlob(blob) {
+      transcriptEl.textContent = "Ses metne çevriliyor...";
+      micBtn.disabled = true;
+      try {
+        const res = await fetch("/api/transcribe", {
+          method: "POST",
+          headers: { "Content-Type": blob.type || "audio/webm" },
+          body: blob,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          transcriptEl.textContent = `Sunucu hatası: ${data.error || res.status}`;
+          showBanner("API HATASI ⚠️", "warn", 1800);
+          return;
+        }
+        if (!data.text || !data.text.trim()) {
+          transcriptEl.textContent = "Kelime algılanamadı, tekrar dene.";
+          showBanner("DUYULMADI ⚠️", "warn", 1400);
+          return;
+        }
+        evaluateSpeech(data.text.trim());
+      } catch (e) {
+        transcriptEl.textContent = `Ağ hatası: ${e.message}`;
+        showBanner("AĞ HATASI ⚠️", "warn", 1600);
+      } finally {
+        micBtn.disabled = false;
+      }
+    }
+
+    async function toggleVoiceCheck() {
+      if (locked) return;
+
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        clearTimeout(autoStopTimer);
+        mediaRecorder.stop();
         return;
       }
 
-      recognition = new SR();
-      recognition.lang = "tr-TR";
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 3;
+      try {
+        window.speechSynthesis?.cancel();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
 
-      recognition.onstart = () => {
-        isListening = true;
-        gotFinalResult = false;
-        micBtn.classList.add("listening");
-        micBtn.textContent = "🛑 Dinleniyor...";
-        transcriptEl.textContent = "Seni dinliyorum...";
-        clearTimeout(listenTimeout);
-        listenTimeout = setTimeout(() => {
-          if (isListening && !gotFinalResult) {
-            recognition.stop();
-            transcriptEl.textContent = "Ses tanıma yanıt vermedi. 'Kaydet & Dinlet' veya renk kartını kullanabilirsin.";
-            showBanner("YANIT YOK ⚠️", "warn", 1700);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          micBtn.classList.remove("recording");
+          micBtn.textContent = "🎤 Söyle & Kontrol Et";
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          await transcribeBlob(blob);
+        };
+
+        mediaRecorder.start();
+        micBtn.classList.add("recording");
+        micBtn.textContent = "⏹️ Bitir & Kontrol Et";
+        transcriptEl.textContent = "Kaydediliyor... rengini ve adını söyle (en fazla 5 sn).";
+
+        autoStopTimer = setTimeout(() => {
+          if (mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
           }
-        }, 7000);
-      };
-
-      recognition.onresult = (event) => {
-        let interim = "";
-        let finalText = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const res = event.results[i];
-          if (res.isFinal) finalText += res[0].transcript + " ";
-          else interim += res[0].transcript + " ";
-        }
-        if (interim.trim()) transcriptEl.textContent = `Duyuluyor: "${interim.trim()}"`;
-        if (finalText.trim()) {
-          gotFinalResult = true;
-          clearTimeout(listenTimeout);
-          recognition.stop();
-          evaluateSpeech(finalText.trim());
-        }
-      };
-
-      recognition.onerror = (event) => {
-        gotFinalResult = true;
-        clearTimeout(listenTimeout);
-        transcriptEl.textContent = `Ses tanıma hatası: ${event.error}. 'Kaydet & Dinlet'i deneyebilirsin.`;
-        showBanner("HATA ⚠️", "warn", 1600);
-      };
-
-      recognition.onend = () => {
-        clearTimeout(listenTimeout);
-        isListening = false;
-        micBtn.classList.remove("listening");
-        micBtn.textContent = "🎤 Söyle";
-        if (!gotFinalResult && !locked) {
-          transcriptEl.textContent = "Kelime gelmedi. 'Kaydet & Dinlet' ile sesini dinleyip onaylayabilirsin.";
-        }
-      };
+        }, 5000);
+      } catch (e) {
+        transcriptEl.textContent = `Mikrofon açılamadı: ${e.name}`;
+        showBanner("MİKROFON HATASI ⚠️", "warn", 1600);
+      }
     }
 
     async function checkMicLevel() {
@@ -462,8 +442,8 @@
             stream.getTracks().forEach(t => t.stop());
             audioCtx.close();
             transcriptEl.textContent = peak > 4
-              ? `Mikrofon ses alıyor (tepe: ${Math.round(peak)}), ama tarayıcı metne çevirmiyor.`
-              : "Mikrofon izni açık ama ses sinyali gelmiyor (giriş aygıtını kontrol et).";
+              ? `Mikrofon ses alıyor (tepe: ${Math.round(peak)}). Söyle & Kontrol Et ile test et.`
+              : "Mikrofon izni açık ama ses sinyali gelmiyor.";
           }
         }, 100);
       } catch (e) {
@@ -471,38 +451,10 @@
       }
     }
 
-    async function toggleRecord() {
-      if (locked) return;
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
-        mediaRecorder.onstop = () => {
-          stream.getTracks().forEach(t => t.stop());
-          const blob = new Blob(audioChunks, { type: "audio/webm" });
-          audioPlayback.src = URL.createObjectURL(blob);
-          parentApprove.classList.add("show");
-          recBtn.textContent = "🎙️ Kaydet & Dinlet";
-          transcriptEl.textContent = "Kayıt hazır: dinleyip doğru/yanlış say.";
-        };
-        mediaRecorder.start();
-        recBtn.textContent = "⏹️ Kaydı Bitir";
-        transcriptEl.textContent = "Ses kaydediliyor... (ör: yeşil kurbağa)";
-      } catch (e) {
-        transcriptEl.textContent = `Kayıt başlatılamadı: ${e.name}`;
-      }
-    }
-
     function nextRound() {
       locked = false;
       animalCard.style.borderColor = "#cbd5e1";
-      parentApprove.classList.remove("show");
-      transcriptEl.textContent = `Rengini ve adını söyle (ör: "yeşil kurbağa")`;
+      transcriptEl.textContent = `Bas, rengini ve adını söyle (ör: "yeşil kurbağa"), tekrar bas.`;
 
       let next;
       do {
@@ -547,23 +499,8 @@
       speak("Bu hangi renk ve hangi hayvan?");
     }
 
-    micBtn.onclick = () => {
-      if (!recognition || locked) return;
-      if (isListening) recognition.stop();
-      else {
-        try {
-          window.speechSynthesis?.cancel();
-          recognition.start();
-        } catch (err) {
-          transcriptEl.textContent = "Mikrofon başlatılamadı, tekrar dene.";
-        }
-      }
-    };
-
-    recBtn.onclick = toggleRecord;
+    micBtn.onclick = toggleVoiceCheck;
     levelBtn.onclick = checkMicLevel;
-    approveOk.onclick = () => recordResult(true, `Doğru! ${currentItem.colorName} ${currentItem.animal}!`);
-    approveNo.onclick = () => recordResult(false, `Yanlış. Bu ${currentItem.colorName} ${currentItem.animal}.`);
     animalCard.onclick = () => speak("Bu hangi renk ve hangi hayvan?");
     repeatBtn.onclick = () => speak("Bu hangi renk ve hangi hayvan?");
     resetBtn.onclick = () => {
@@ -573,7 +510,6 @@
       nextRound();
     };
 
-    setupSpeechRecognition();
     nextRound();
   </script>
 </body>
