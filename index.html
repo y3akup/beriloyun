@@ -80,6 +80,7 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
+      width: min(680px, 100%);
     }
     .mic-btn {
       background: #16a34a;
@@ -102,15 +103,18 @@
       50% { transform: scale(1.06); }
     }
     .transcript {
-      background: rgba(255,255,255,0.9);
-      padding: 8px 16px;
+      background: rgba(255,255,255,0.95);
+      padding: 10px 16px;
       border-radius: 16px;
       font-size: 17px;
-      color: #334155;
-      min-height: 38px;
+      color: #0f172a;
+      min-height: 44px;
+      width: 100%;
       display: flex;
       align-items: center;
+      justify-content: center;
       text-align: center;
+      border: 2px solid #cbd5e1;
     }
     .bounce { animation: bounce 0.6s ease; }
     .shake { animation: shake 0.4s ease; }
@@ -157,21 +161,24 @@
       position: fixed;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%) scale(0.8);
-      padding: 20px 36px;
+      transform: translate(-50%, -50%) scale(0.85);
+      padding: 20px 34px;
       border-radius: 32px;
-      font-size: 44px;
+      font-size: 36px;
       font-weight: bold;
       color: white;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s, transform 0.25s;
-      z-index: 20;
-      box-shadow: 0 16px 36px rgba(0,0,0,0.25);
+      z-index: 9999;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.3);
+      text-align: center;
+      max-width: 90vw;
     }
     .feedback-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     .feedback-banner.ok { background: #16a34a; }
     .feedback-banner.no { background: #dc2626; }
+    .feedback-banner.warn { background: #d97706; }
   </style>
 </head>
 <body>
@@ -205,26 +212,26 @@
 
   <script>
     const ITEMS = [
-      { animal: "Kurbağa", aliases: ["kurbağa", "kurbaga", "kurbağ"], emoji: "🐸", colorName: "Yeşil", colorAliases: ["yeşil", "yesil"], hex: "#16a34a", light: false },
-      { animal: "Civciv", aliases: ["civciv", "cici"], emoji: "🐥", colorName: "Sarı", colorAliases: ["sarı", "sari"], hex: "#facc15", light: true },
-      { animal: "Uğur Böceği", aliases: ["uğur böceği", "ugur bocegi", "böcek", "bocek"], emoji: "🐞", colorName: "Kırmızı", colorAliases: ["kırmızı", "kirmizi"], hex: "#dc2626", light: false },
-      { animal: "Tilki", aliases: ["tilki"], emoji: "🦊", colorName: "Turuncu", colorAliases: ["turuncu"], hex: "#f97316", light: false },
-      { animal: "Domuzcuk", aliases: ["domuzcuk", "domuz", "pembiş"], emoji: "🐷", colorName: "Pembe", colorAliases: ["pembe"], hex: "#ec4899", light: false },
-      { animal: "Penguen", aliases: ["penguen"], emoji: "🐧", colorName: "Siyah", colorAliases: ["siyah", "kara"], hex: "#111827", light: false },
-      { animal: "Tavşan", aliases: ["tavşan", "tavsan"], emoji: "🐰", colorName: "Beyaz", colorAliases: ["beyaz", "ak"], hex: "#ffffff", light: true },
-      { animal: "Timsah", aliases: ["timsah"], emoji: "🐊", colorName: "Yeşil", colorAliases: ["yeşil", "yesil"], hex: "#16a34a", light: false },
-      { animal: "Tırtıl", aliases: ["tırtıl", "tirtil"], emoji: "🐛", colorName: "Yeşil", colorAliases: ["yeşil", "yesil"], hex: "#16a34a", light: false },
-      { animal: "Aslan", aliases: ["aslan"], emoji: "🦁", colorName: "Sarı", colorAliases: ["sarı", "sari"], hex: "#facc15", light: true },
-      { animal: "Yengeç", aliases: ["yengeç", "yengec"], emoji: "🦀", colorName: "Kırmızı", colorAliases: ["kırmızı", "kirmizi"], hex: "#dc2626", light: false },
-      { animal: "Istakoz", aliases: ["istakoz"], emoji: "🦞", colorName: "Kırmızı", colorAliases: ["kırmızı", "kirmizi"], hex: "#dc2626", light: false },
-      { animal: "Kaplan", aliases: ["kaplan"], emoji: "🐯", colorName: "Turuncu", colorAliases: ["turuncu"], hex: "#f97316", light: false },
-      { animal: "Flamingo", aliases: ["flamingo"], emoji: "🦩", colorName: "Pembe", colorAliases: ["pembe"], hex: "#ec4899", light: false },
-      { animal: "Karga", aliases: ["karga"], emoji: "🐦‍⬛", colorName: "Siyah", colorAliases: ["siyah", "kara"], hex: "#111827", light: false },
-      { animal: "Kutup Ayısı", aliases: ["kutup ayısı", "kutup ayisi", "ayı", "ayi"], emoji: "🐻‍❄️", colorName: "Beyaz", colorAliases: ["beyaz", "ak"], hex: "#ffffff", light: true },
-      { animal: "Balina", aliases: ["balina"], emoji: "🐳", colorName: "Mavi", colorAliases: ["mavi"], hex: "#2563eb", light: false },
-      { animal: "Ahtapot", aliases: ["ahtapot"], emoji: "🐙", colorName: "Mor", colorAliases: ["mor"], hex: "#9333ea", light: false },
-      { animal: "Ayı", aliases: ["ayı", "ayi", "boz ayı"], emoji: "🐻", colorName: "Kahverengi", colorAliases: ["kahverengi", "kahve"], hex: "#92400e", light: false },
-      { animal: "Fil", aliases: ["fil"], emoji: "🐘", colorName: "Gri", colorAliases: ["gri", "boz"], hex: "#6b7280", light: false }
+      { id: "kurbaga", animal: "Kurbağa", aliases: ["kurbağa", "kurbaga", "kurbağ"], emoji: "🐸", colorName: "Yeşil", colorAliases: ["yeşil", "yesil"], hex: "#16a34a", light: false },
+      { id: "civciv", animal: "Civciv", aliases: ["civciv", "cici"], emoji: "🐥", colorName: "Sarı", colorAliases: ["sarı", "sari"], hex: "#facc15", light: true },
+      { id: "ugur_bocegi", animal: "Uğur Böceği", aliases: ["uğur böceği", "ugur bocegi", "böcek", "bocek"], emoji: "🐞", colorName: "Kırmızı", colorAliases: ["kırmızı", "kirmizi"], hex: "#dc2626", light: false },
+      { id: "tilki", animal: "Tilki", aliases: ["tilki"], emoji: "🦊", colorName: "Turuncu", colorAliases: ["turuncu"], hex: "#f97316", light: false },
+      { id: "domuzcuk", animal: "Domuzcuk", aliases: ["domuzcuk", "domuz", "pembiş"], emoji: "🐷", colorName: "Pembe", colorAliases: ["pembe"], hex: "#ec4899", light: false },
+      { id: "penguen", animal: "Penguen", aliases: ["penguen"], emoji: "🐧", colorName: "Siyah", colorAliases: ["siyah", "kara"], hex: "#111827", light: false },
+      { id: "tavsan", animal: "Tavşan", aliases: ["tavşan", "tavsan"], emoji: "🐰", colorName: "Beyaz", colorAliases: ["beyaz", "ak"], hex: "#ffffff", light: true },
+      { id: "timsah", animal: "Timsah", aliases: ["timsah"], emoji: "🐊", colorName: "Yeşil", colorAliases: ["yeşil", "yesil"], hex: "#16a34a", light: false },
+      { id: "tirtil", animal: "Tırtıl", aliases: ["tırtıl", "tirtil"], emoji: "🐛", colorName: "Yeşil", colorAliases: ["yeşil", "yesil"], hex: "#16a34a", light: false },
+      { id: "aslan", animal: "Aslan", aliases: ["aslan"], emoji: "🦁", colorName: "Sarı", colorAliases: ["sarı", "sari"], hex: "#facc15", light: true },
+      { id: "yengec", animal: "Yengeç", aliases: ["yengeç", "yengec"], emoji: "🦀", colorName: "Kırmızı", colorAliases: ["kırmızı", "kirmizi"], hex: "#dc2626", light: false },
+      { id: "istakoz", animal: "Istakoz", aliases: ["istakoz"], emoji: "🦞", colorName: "Kırmızı", colorAliases: ["kırmızı", "kirmizi"], hex: "#dc2626", light: false },
+      { id: "kaplan", animal: "Kaplan", aliases: ["kaplan"], emoji: "🐯", colorName: "Turuncu", colorAliases: ["turuncu"], hex: "#f97316", light: false },
+      { id: "flamingo", animal: "Flamingo", aliases: ["flamingo"], emoji: "🦩", colorName: "Pembe", colorAliases: ["pembe"], hex: "#ec4899", light: false },
+      { id: "karga", animal: "Karga", aliases: ["karga"], emoji: "🐦‍⬛", colorName: "Siyah", colorAliases: ["siyah", "kara"], hex: "#111827", light: false },
+      { id: "kutup_ayisi", animal: "Kutup Ayısı", aliases: ["kutup ayısı", "kutup ayisi", "kutup"], emoji: "🐻‍❄️", colorName: "Beyaz", colorAliases: ["beyaz", "ak"], hex: "#ffffff", light: true },
+      { id: "balina", animal: "Balina", aliases: ["balina"], emoji: "🐳", colorName: "Mavi", colorAliases: ["mavi"], hex: "#2563eb", light: false },
+      { id: "ahtapot", animal: "Ahtapot", aliases: ["ahtapot"], emoji: "🐙", colorName: "Mor", colorAliases: ["mor"], hex: "#9333ea", light: false },
+      { id: "ayi", animal: "Ayı", aliases: ["ayı", "ayi", "boz ayı"], emoji: "🐻", colorName: "Kahverengi", colorAliases: ["kahverengi", "kahve"], hex: "#92400e", light: false },
+      { id: "fil", animal: "Fil", aliases: ["fil"], emoji: "🐘", colorName: "Gri", colorAliases: ["gri", "boz"], hex: "#6b7280", light: false }
     ];
 
     let correctCount = 0;
@@ -233,6 +240,8 @@
     let locked = false;
     let recognition = null;
     let isListening = false;
+    let gotFinalResult = false;
+    let bannerTimer = null;
 
     const animalCard = document.getElementById("animalCard");
     const animalEmoji = document.getElementById("animalEmoji");
@@ -269,10 +278,11 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function showBanner(text, ok) {
+    function showBanner(text, mode, duration = 1500) {
+      clearTimeout(bannerTimer);
       bannerEl.textContent = text;
-      bannerEl.className = `feedback-banner show ${ok ? "ok" : "no"}`;
-      setTimeout(() => bannerEl.classList.remove("show"), 1300);
+      bannerEl.className = `feedback-banner show ${mode}`;
+      bannerTimer = setTimeout(() => bannerEl.classList.remove("show"), duration);
     }
 
     function recordResult(isCorrect, spokenFeedback) {
@@ -286,20 +296,22 @@
         animalCard.classList.remove("bounce");
         void animalCard.offsetWidth;
         animalCard.classList.add("bounce");
-        showBanner("DOĞRU! 🎉", true);
+        showBanner("DOĞRU! 🎉", "ok", 1700);
         speak(spokenFeedback || `Doğru! ${currentItem.colorName} ${currentItem.animal}!`);
-        setTimeout(nextRound, 1850);
+        setTimeout(nextRound, 1900);
       } else {
         wrongCount++;
         updateScoreUI();
+        animalCard.style.borderColor = "#dc2626";
         animalCard.classList.remove("shake");
         void animalCard.offsetWidth;
         animalCard.classList.add("shake");
-        showBanner("YANLIŞ", false);
+        showBanner("YANLIŞ ❌", "no", 1500);
         speak(spokenFeedback || `Yanlış. Bu ${currentItem.colorName} ${currentItem.animal}.`);
         setTimeout(() => {
+          animalCard.style.borderColor = "#cbd5e1";
           locked = false;
-        }, 1450);
+        }, 1500);
       }
     }
 
@@ -332,31 +344,68 @@
 
       recognition = new SR();
       recognition.lang = "tr-TR";
-      recognition.interimResults = false;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 3;
 
       recognition.onstart = () => {
         isListening = true;
+        gotFinalResult = false;
         micBtn.classList.add("listening");
         micBtn.textContent = "🛑 Dinleniyor...";
+        transcriptEl.textContent = "Seni dinliyorum...";
       };
 
       recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        evaluateSpeech(transcript);
+        let interim = "";
+        let finalText = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          if (res.isFinal) {
+            finalText += res[0].transcript + " ";
+          } else {
+            interim += res[0].transcript + " ";
+          }
+        }
+
+        if (interim.trim()) {
+          transcriptEl.textContent = `Duyuluyor: "${interim.trim()}"`;
+        }
+
+        if (finalText.trim()) {
+          gotFinalResult = true;
+          recognition.stop();
+          evaluateSpeech(finalText.trim());
+        }
+      };
+
+      recognition.onnomatch = () => {
+        gotFinalResult = true;
+        transcriptEl.textContent = "Sesi anlayamadım, tekrar dene.";
+        showBanner("ANLAŞILMADI ⚠️", "warn", 1400);
       };
 
       recognition.onerror = (event) => {
-        transcriptEl.textContent =
-          event.error === "not-allowed"
-            ? "Mikrofon izni verilmedi. Tarayıcı ayarından izin verebilirsin."
-            : "Sesi tam alamadım, tekrar dene.";
+        gotFinalResult = true;
+        if (event.error === "not-allowed") {
+          transcriptEl.textContent = "Mikrofon izni verilmedi. Tarayıcı ayarından izin ver.";
+          showBanner("MİKROFON İZNİ YOK", "warn", 2000);
+        } else if (event.error === "no-speech") {
+          transcriptEl.textContent = "Ses gelmedi, tekrar 'Söyle'ye bas.";
+          showBanner("SES GELMEDİ ⚠️", "warn", 1400);
+        } else {
+          transcriptEl.textContent = `Ses hatası (${event.error}). Tekrar dene.`;
+          showBanner("TEKRAR DENE ⚠️", "warn", 1400);
+        }
       };
 
       recognition.onend = () => {
         isListening = false;
         micBtn.classList.remove("listening");
         micBtn.textContent = "🎤 Söyle";
+        if (!gotFinalResult && !locked) {
+          transcriptEl.textContent = "Kayıt bitti ama kelime gelmedi. Tekrar dene.";
+          showBanner("DUYULMADI ⚠️", "warn", 1400);
+        }
       };
     }
 
@@ -368,13 +417,12 @@
       let next;
       do {
         next = ITEMS[Math.floor(Math.random() * ITEMS.length)];
-      } while (currentItem && next.animal === currentItem.animal);
+      } while (currentItem && next.id === currentItem.id);
       currentItem = next;
 
       animalEmoji.textContent = currentItem.emoji;
       animalName.textContent = currentItem.animal;
 
-      // Farklı renk adlarına sahip 2 şık seç
       const uniqueByColor = [];
       const seenColors = new Set([currentItem.colorName]);
       const shuffled = ITEMS.filter(item => item.colorName !== currentItem.colorName)
@@ -414,8 +462,13 @@
       if (isListening) {
         recognition.stop();
       } else {
-        window.speechSynthesis?.cancel();
-        recognition.start();
+        try {
+          window.speechSynthesis?.cancel();
+          recognition.start();
+        } catch (err) {
+          transcriptEl.textContent = "Mikrofon başlatılamadı, bir saniye sonra tekrar dene.";
+          showBanner("TEKRAR DENE ⚠️", "warn", 1400);
+        }
       }
     };
 
