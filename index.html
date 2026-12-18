@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Beril - Sesli Renkler ve Hayvanlar</title>
+  <title>Beril - Renkler ve Hayvanlar</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -30,10 +30,10 @@
       flex-wrap: wrap;
     }
     .score-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge { padding: 6px 14px; border-radius: 16px; font-size: 20px; font-weight: bold; }
+    .badge { padding: 6px 14px; border-radius: 16px; font-size: 21px; font-weight: bold; }
     .badge.correct { background: #dcfce7; color: #15803d; }
     .badge.wrong { background: #fee2e2; color: #b91c1c; }
-    .badge.pool { background: #e0e7ff; color: #3730a3; font-size: 17px; }
+    .badge.pool { background: #e0e7ff; color: #3730a3; font-size: 16px; }
     .actions { display: flex; align-items: center; gap: 8px; }
     .btn { border: none; border-radius: 18px; padding: 10px 15px; font-size: 17px; font-weight: bold; cursor: pointer; }
     .sound-btn { background: #38bdf8; color: white; }
@@ -43,13 +43,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 14px;
       margin: auto 0;
       width: 100%;
     }
     .animal-card {
-      width: 235px;
-      height: 235px;
+      width: 240px;
+      height: 240px;
       background: white;
       border-radius: 40px;
       display: flex;
@@ -61,69 +61,60 @@
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s;
       cursor: pointer;
     }
-    .animal-emoji { font-size: 112px; line-height: 1; }
-    .animal-label { margin-top: 8px; font-size: 24px; font-weight: bold; color: #1e293b; }
-    .mic-row {
+    .animal-emoji { font-size: 116px; line-height: 1; }
+    .animal-label { margin-top: 8px; font-size: 25px; font-weight: bold; color: #1e293b; }
+    .voice-box {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      width: min(700px, 100%);
+      gap: 10px;
+      width: min(680px, 100%);
     }
-    .mic-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-    .mic-btn {
-      background: #16a34a;
+    .rec-btn {
+      background: #7c3aed;
       color: white;
-      border: 5px solid #dcfce7;
+      border: 6px solid #ede9fe;
       border-radius: 999px;
-      padding: 12px 24px;
-      font-size: 20px;
+      padding: 14px 28px;
+      font-size: 21px;
       font-weight: bold;
       cursor: pointer;
-      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.25);
+      box-shadow: 0 10px 22px rgba(124, 58, 237, 0.25);
+      transition: transform 0.15s;
     }
-    .mic-btn.recording { background: #dc2626; animation: pulse 1s infinite; }
-    .sub-btn {
-      background: #0f172a;
-      color: white;
-      border: none;
-      border-radius: 999px;
-      padding: 12px 18px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
+    .rec-btn:active { transform: scale(0.95); }
+    .rec-btn.recording {
+      background: #dc2626;
+      border-color: #fee2e2;
+      animation: pulse 1s infinite;
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
     }
-    .meter-wrap {
-      width: 100%;
-      height: 12px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .meter-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
-      transition: width 0.08s linear;
-    }
-    .transcript {
-      background: rgba(255,255,255,0.96);
-      padding: 10px 16px;
+    .status-text {
+      background: rgba(255,255,255,0.94);
+      padding: 8px 16px;
       border-radius: 16px;
       font-size: 16px;
-      color: #0f172a;
-      min-height: 44px;
-      width: 100%;
-      display: flex;
+      color: #334155;
+      text-align: center;
+    }
+    .approve-bar {
+      display: none;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      border: 2px solid #cbd5e1;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(255,255,255,0.96);
+      padding: 10px 16px;
+      border-radius: 22px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
     }
+    .approve-bar.show { display: flex; }
+    .approve-ok { background: #16a34a; color: white; font-size: 18px; padding: 12px 18px; }
+    .approve-no { background: #dc2626; color: white; font-size: 18px; padding: 12px 18px; }
+    .replay-btn { background: #e0f2fe; color: #0369a1; font-size: 17px; padding: 12px 16px; }
     .bounce { animation: bounce 0.6s ease; }
     .shake { animation: shake 0.4s ease; }
     @keyframes bounce {
@@ -144,7 +135,7 @@
       margin-bottom: 6px;
     }
     .color-btn {
-      height: 112px;
+      height: 116px;
       border-radius: 30px;
       border: 7px solid #ffffff;
       box-shadow: 0 10px 22px rgba(0,0,0,0.14);
@@ -170,9 +161,9 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.85);
-      padding: 20px 34px;
+      padding: 20px 36px;
       border-radius: 32px;
-      font-size: 36px;
+      font-size: 38px;
       font-weight: bold;
       color: white;
       opacity: 0;
@@ -181,12 +172,10 @@
       z-index: 9999;
       box-shadow: 0 16px 36px rgba(0,0,0,0.3);
       text-align: center;
-      max-width: 90vw;
     }
     .feedback-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     .feedback-banner.ok { background: #16a34a; }
     .feedback-banner.no { background: #dc2626; }
-    .feedback-banner.warn { background: #d97706; }
   </style>
 </head>
 <body>
@@ -198,7 +187,7 @@
       <div class="badge pool">🐾 20 Hayvan</div>
     </div>
     <div class="actions">
-      <button class="btn sound-btn" id="repeatBtn">🔊 Dinle</button>
+      <button class="btn sound-btn" id="repeatBtn">🔊 Soru</button>
       <button class="btn reset-btn" id="resetBtn" title="Skoru Sıfırla">🔄</button>
     </div>
   </div>
@@ -209,13 +198,14 @@
       <div class="animal-label" id="animalName">Kurbağa</div>
     </div>
 
-    <div class="mic-row">
-      <div class="mic-controls">
-        <button class="mic-btn" id="micBtn">🎤 Söyle & Kontrol Et</button>
-        <button class="sub-btn" id="levelBtn">🎚️ Sinyal Ölç</button>
+    <div class="voice-box">
+      <button class="rec-btn" id="recBtn">🎙️ Söyle & Dinle</button>
+      <div class="status-text" id="statusText">Rengini ve adını söyle ya da alttaki renge dokun</div>
+      <div class="approve-bar" id="approveBar">
+        <button class="btn replay-btn" id="replayBtn">▶️ Tekrar Dinle</button>
+        <button class="btn approve-ok" id="approveOk">✅ Doğru</button>
+        <button class="btn approve-no" id="approveNo">❌ Yanlış</button>
       </div>
-      <div class="meter-wrap"><div class="meter-fill" id="meterFill"></div></div>
-      <div class="transcript" id="transcript">Bas, rengini ve adını söyle (ör: "yeşil kurbağa"), tekrar bas.</div>
     </div>
   </div>
 
@@ -224,26 +214,26 @@
 
   <script>
     const ITEMS = [
-      { id: "kurbaga", animal: "Kurbağa", aliases: ["kurbağa", "kurbaga", "kurbağ"], emoji: "🐸", colorName: "Yeşil", colorAliases: ["yeşil", "yesil"], hex: "#16a34a", light: false },
-      { id: "civciv", animal: "Civciv", aliases: ["civciv", "cici"], emoji: "🐥", colorName: "Sarı", colorAliases: ["sarı", "sari"], hex: "#facc15", light: true },
-      { id: "ugur_bocegi", animal: "Uğur Böceği", aliases: ["uğur böceği", "ugur bocegi", "böcek", "bocek"], emoji: "🐞", colorName: "Kırmızı", colorAliases: ["kırmızı", "kirmizi"], hex: "#dc2626", light: false },
-      { id: "tilki", animal: "Tilki", aliases: ["tilki"], emoji: "🦊", colorName: "Turuncu", colorAliases: ["turuncu"], hex: "#f97316", light: false },
-      { id: "domuzcuk", animal: "Domuzcuk", aliases: ["domuzcuk", "domuz", "pembiş"], emoji: "🐷", colorName: "Pembe", colorAliases: ["pembe"], hex: "#ec4899", light: false },
-      { id: "penguen", animal: "Penguen", aliases: ["penguen"], emoji: "🐧", colorName: "Siyah", colorAliases: ["siyah", "kara"], hex: "#111827", light: false },
-      { id: "tavsan", animal: "Tavşan", aliases: ["tavşan", "tavsan"], emoji: "🐰", colorName: "Beyaz", colorAliases: ["beyaz", "ak"], hex: "#ffffff", light: true },
-      { id: "timsah", animal: "Timsah", aliases: ["timsah"], emoji: "🐊", colorName: "Yeşil", colorAliases: ["yeşil", "yesil"], hex: "#16a34a", light: false },
-      { id: "tirtil", animal: "Tırtıl", aliases: ["tırtıl", "tirtil"], emoji: "🐛", colorName: "Yeşil", colorAliases: ["yeşil", "yesil"], hex: "#16a34a", light: false },
-      { id: "aslan", animal: "Aslan", aliases: ["aslan"], emoji: "🦁", colorName: "Sarı", colorAliases: ["sarı", "sari"], hex: "#facc15", light: true },
-      { id: "yengec", animal: "Yengeç", aliases: ["yengeç", "yengec"], emoji: "🦀", colorName: "Kırmızı", colorAliases: ["kırmızı", "kirmizi"], hex: "#dc2626", light: false },
-      { id: "istakoz", animal: "Istakoz", aliases: ["istakoz"], emoji: "🦞", colorName: "Kırmızı", colorAliases: ["kırmızı", "kirmizi"], hex: "#dc2626", light: false },
-      { id: "kaplan", animal: "Kaplan", aliases: ["kaplan"], emoji: "🐯", colorName: "Turuncu", colorAliases: ["turuncu"], hex: "#f97316", light: false },
-      { id: "flamingo", animal: "Flamingo", aliases: ["flamingo"], emoji: "🦩", colorName: "Pembe", colorAliases: ["pembe"], hex: "#ec4899", light: false },
-      { id: "karga", animal: "Karga", aliases: ["karga"], emoji: "🐦‍⬛", colorName: "Siyah", colorAliases: ["siyah", "kara"], hex: "#111827", light: false },
-      { id: "kutup_ayisi", animal: "Kutup Ayısı", aliases: ["kutup ayısı", "kutup ayisi", "kutup"], emoji: "🐻‍❄️", colorName: "Beyaz", colorAliases: ["beyaz", "ak"], hex: "#ffffff", light: true },
-      { id: "balina", animal: "Balina", aliases: ["balina"], emoji: "🐳", colorName: "Mavi", colorAliases: ["mavi"], hex: "#2563eb", light: false },
-      { id: "ahtapot", animal: "Ahtapot", aliases: ["ahtapot"], emoji: "🐙", colorName: "Mor", colorAliases: ["mor"], hex: "#9333ea", light: false },
-      { id: "ayi", animal: "Ayı", aliases: ["ayı", "ayi", "boz ayı"], emoji: "🐻", colorName: "Kahverengi", colorAliases: ["kahverengi", "kahve"], hex: "#92400e", light: false },
-      { id: "fil", animal: "Fil", aliases: ["fil"], emoji: "🐘", colorName: "Gri", colorAliases: ["gri", "boz"], hex: "#6b7280", light: false }
+      { id: "kurbaga", animal: "Kurbağa", emoji: "🐸", colorName: "Yeşil", hex: "#16a34a", light: false },
+      { id: "civciv", animal: "Civciv", emoji: "🐥", colorName: "Sarı", hex: "#facc15", light: true },
+      { id: "ugur_bocegi", animal: "Uğur Böceği", emoji: "🐞", colorName: "Kırmızı", hex: "#dc2626", light: false },
+      { id: "tilki", animal: "Tilki", emoji: "🦊", colorName: "Turuncu", hex: "#f97316", light: false },
+      { id: "domuzcuk", animal: "Domuzcuk", emoji: "🐷", colorName: "Pembe", hex: "#ec4899", light: false },
+      { id: "penguen", animal: "Penguen", emoji: "🐧", colorName: "Siyah", hex: "#111827", light: false },
+      { id: "tavsan", animal: "Tavşan", emoji: "🐰", colorName: "Beyaz", hex: "#ffffff", light: true },
+      { id: "timsah", animal: "Timsah", emoji: "🐊", colorName: "Yeşil", hex: "#16a34a", light: false },
+      { id: "tirtil", animal: "Tırtıl", emoji: "🐛", colorName: "Yeşil", hex: "#16a34a", light: false },
+      { id: "aslan", animal: "Aslan", emoji: "🦁", colorName: "Sarı", hex: "#facc15", light: true },
+      { id: "yengec", animal: "Yengeç", emoji: "🦀", colorName: "Kırmızı", hex: "#dc2626", light: false },
+      { id: "istakoz", animal: "Istakoz", emoji: "🦞", colorName: "Kırmızı", hex: "#dc2626", light: false },
+      { id: "kaplan", animal: "Kaplan", emoji: "🐯", colorName: "Turuncu", hex: "#f97316", light: false },
+      { id: "flamingo", animal: "Flamingo", emoji: "🦩", colorName: "Pembe", hex: "#ec4899", light: false },
+      { id: "karga", animal: "Karga", emoji: "🐦‍⬛", colorName: "Siyah", hex: "#111827", light: false },
+      { id: "kutup_ayisi", animal: "Kutup Ayısı", emoji: "🐻‍❄️", colorName: "Beyaz", hex: "#ffffff", light: true },
+      { id: "balina", animal: "Balina", emoji: "🐳", colorName: "Mavi", hex: "#2563eb", light: false },
+      { id: "ahtapot", animal: "Ahtapot", emoji: "🐙", colorName: "Mor", hex: "#9333ea", light: false },
+      { id: "ayi", animal: "Ayı", emoji: "🐻", colorName: "Kahverengi", hex: "#92400e", light: false },
+      { id: "fil", animal: "Fil", emoji: "🐘", colorName: "Gri", hex: "#6b7280", light: false }
     ];
 
     let correctCount = 0;
@@ -253,6 +243,7 @@
     let bannerTimer = null;
     let mediaRecorder = null;
     let audioChunks = [];
+    let recordedAudio = null;
     let autoStopTimer = null;
 
     const animalCard = document.getElementById("animalCard");
@@ -261,17 +252,15 @@
     const choicesEl = document.getElementById("choices");
     const correctScoreEl = document.getElementById("correctScore");
     const wrongScoreEl = document.getElementById("wrongScore");
-    const transcriptEl = document.getElementById("transcript");
-    const micBtn = document.getElementById("micBtn");
-    const levelBtn = document.getElementById("levelBtn");
-    const meterFill = document.getElementById("meterFill");
+    const recBtn = document.getElementById("recBtn");
+    const statusText = document.getElementById("statusText");
+    const approveBar = document.getElementById("approveBar");
+    const replayBtn = document.getElementById("replayBtn");
+    const approveOk = document.getElementById("approveOk");
+    const approveNo = document.getElementById("approveNo");
     const bannerEl = document.getElementById("banner");
     const repeatBtn = document.getElementById("repeatBtn");
     const resetBtn = document.getElementById("resetBtn");
-
-    function normalizeTr(str) {
-      return (str || "").toLowerCase().replace(/[^\p{L}\s]/gu, " ").replace(/\s+/g, " ").trim();
-    }
 
     function updateScoreUI() {
       correctScoreEl.textContent = `✅ ${correctCount}`;
@@ -298,6 +287,7 @@
     function recordResult(isCorrect, spokenFeedback) {
       if (locked) return;
       locked = true;
+      approveBar.classList.remove("show");
 
       if (isCorrect) {
         correctCount++;
@@ -306,9 +296,9 @@
         animalCard.classList.remove("bounce");
         void animalCard.offsetWidth;
         animalCard.classList.add("bounce");
-        showBanner("DOĞRU! 🎉", "ok", 1700);
-        speak(spokenFeedback || `Doğru! ${currentItem.colorName} ${currentItem.animal}!`);
-        setTimeout(nextRound, 1900);
+        showBanner("DOĞRU! 🎉", "ok", 1600);
+        speak(spokenFeedback || `Aferin! ${currentItem.colorName} ${currentItem.animal}!`);
+        setTimeout(nextRound, 1800);
       } else {
         wrongCount++;
         updateScoreUI();
@@ -316,62 +306,16 @@
         animalCard.classList.remove("shake");
         void animalCard.offsetWidth;
         animalCard.classList.add("shake");
-        showBanner("YANLIŞ ❌", "no", 1500);
-        speak(spokenFeedback || `Yanlış. Bu ${currentItem.colorName} ${currentItem.animal}.`);
+        showBanner("YANLIŞ ❌", "no", 1400);
+        speak(spokenFeedback || `Tekrar deneyelim! Bu ${currentItem.colorName} ${currentItem.animal}.`);
         setTimeout(() => {
           animalCard.style.borderColor = "#cbd5e1";
           locked = false;
-        }, 1500);
+        }, 1450);
       }
     }
 
-    function evaluateSpeech(rawText) {
-      const text = normalizeTr(rawText);
-      transcriptEl.textContent = `Duyulan: "${rawText}"`;
-      const hasColor = currentItem.colorAliases.some(alias => text.includes(normalizeTr(alias)));
-      const hasAnimal = currentItem.aliases.some(alias => text.includes(normalizeTr(alias)));
-
-      if (hasColor && hasAnimal) {
-        recordResult(true, `Doğru! ${currentItem.colorName} ${currentItem.animal}!`);
-      } else if (hasColor && !hasAnimal) {
-        recordResult(false, `Rengi doğru ama hayvanın adını da söyleyelim: ${currentItem.animal}.`);
-      } else if (!hasColor && hasAnimal) {
-        recordResult(false, `Hayvan doğru ama rengini de söyleyelim: ${currentItem.colorName}.`);
-      } else {
-        recordResult(false, `Yanlış. Bu ${currentItem.colorName} ${currentItem.animal}.`);
-      }
-    }
-
-    async function transcribeBlob(blob) {
-      transcriptEl.textContent = "Ses metne çevriliyor...";
-      micBtn.disabled = true;
-      try {
-        const res = await fetch("/api/transcribe", {
-          method: "POST",
-          headers: { "Content-Type": blob.type || "audio/webm" },
-          body: blob,
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          transcriptEl.textContent = `Sunucu hatası: ${data.error || res.status}`;
-          showBanner("API HATASI ⚠️", "warn", 1800);
-          return;
-        }
-        if (!data.text || !data.text.trim()) {
-          transcriptEl.textContent = "Kelime algılanamadı, tekrar dene.";
-          showBanner("DUYULMADI ⚠️", "warn", 1400);
-          return;
-        }
-        evaluateSpeech(data.text.trim());
-      } catch (e) {
-        transcriptEl.textContent = `Ağ hatası: ${e.message}`;
-        showBanner("AĞ HATASI ⚠️", "warn", 1600);
-      } finally {
-        micBtn.disabled = false;
-      }
-    }
-
-    async function toggleVoiceCheck() {
+    async function toggleRecord() {
       if (locked) return;
 
       if (mediaRecorder && mediaRecorder.state === "recording") {
@@ -384,25 +328,31 @@
         window.speechSynthesis?.cancel();
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
-        const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
-        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        mediaRecorder = new MediaRecorder(stream);
 
         mediaRecorder.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) audioChunks.push(e.data);
         };
 
-        mediaRecorder.onstop = async () => {
+        mediaRecorder.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
-          micBtn.classList.remove("recording");
-          micBtn.textContent = "🎤 Söyle & Kontrol Et";
+          recBtn.classList.remove("recording");
+          recBtn.textContent = "🎙️ Söyle & Dinle";
+
           const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-          await transcribeBlob(blob);
+          const url = URL.createObjectURL(blob);
+          recordedAudio = new Audio(url);
+          recordedAudio.play().catch(() => {});
+
+          approveBar.classList.add("show");
+          statusText.textContent = `Cevap: "${currentItem.colorName} ${currentItem.animal}" — Doğru mu söyledi?`;
         };
 
         mediaRecorder.start();
-        micBtn.classList.add("recording");
-        micBtn.textContent = "⏹️ Bitir & Kontrol Et";
-        transcriptEl.textContent = "Kaydediliyor... rengini ve adını söyle (en fazla 5 sn).";
+        approveBar.classList.remove("show");
+        recBtn.classList.add("recording");
+        recBtn.textContent = "⏹️ Bitir";
+        statusText.textContent = "Dinliyorum... rengini ve adını söyle!";
 
         autoStopTimer = setTimeout(() => {
           if (mediaRecorder && mediaRecorder.state === "recording") {
@@ -410,51 +360,15 @@
           }
         }, 5000);
       } catch (e) {
-        transcriptEl.textContent = `Mikrofon açılamadı: ${e.name}`;
-        showBanner("MİKROFON HATASI ⚠️", "warn", 1600);
-      }
-    }
-
-    async function checkMicLevel() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const audioCtx = new AudioCtx();
-        const src = audioCtx.createMediaStreamSource(stream);
-        const analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 256;
-        src.connect(analyser);
-        const data = new Uint8Array(analyser.frequencyBinCount);
-
-        let peak = 0;
-        const start = Date.now();
-        transcriptEl.textContent = "Mikrofon sinyali ölçülüyor... konuş.";
-
-        const timer = setInterval(() => {
-          analyser.getByteFrequencyData(data);
-          const avg = data.reduce((a, b) => a + b, 0) / data.length;
-          if (avg > peak) peak = avg;
-          meterFill.style.width = `${Math.min(100, Math.round(avg * 2.2))}%`;
-
-          if (Date.now() - start > 2600) {
-            clearInterval(timer);
-            meterFill.style.width = "0%";
-            stream.getTracks().forEach(t => t.stop());
-            audioCtx.close();
-            transcriptEl.textContent = peak > 4
-              ? `Mikrofon ses alıyor (tepe: ${Math.round(peak)}). Söyle & Kontrol Et ile test et.`
-              : "Mikrofon izni açık ama ses sinyali gelmiyor.";
-          }
-        }, 100);
-      } catch (e) {
-        transcriptEl.textContent = `Mikrofon erişim hatası: ${e.name}`;
+        statusText.textContent = "Mikrofon açılamadı; alttaki renk kartına dokunabilirsin.";
       }
     }
 
     function nextRound() {
       locked = false;
       animalCard.style.borderColor = "#cbd5e1";
-      transcriptEl.textContent = `Bas, rengini ve adını söyle (ör: "yeşil kurbağa"), tekrar bas.`;
+      approveBar.classList.remove("show");
+      statusText.textContent = "Rengini ve adını söyle ya da alttaki renge dokun";
 
       let next;
       do {
@@ -488,9 +402,9 @@
         btn.innerHTML = `<span class="color-name">${opt.colorName}</span>`;
         btn.onclick = () => {
           if (opt.colorName === currentItem.colorName) {
-            recordResult(true, `Doğru! ${currentItem.colorName} ${currentItem.animal}!`);
+            recordResult(true, `Aferin! ${currentItem.colorName} ${currentItem.animal}!`);
           } else {
-            recordResult(false, `Yanlış. Bu ${opt.colorName} değil, ${currentItem.colorName}.`);
+            recordResult(false, `Bu ${opt.colorName}. Tekrar deneyelim!`);
           }
         };
         choicesEl.appendChild(btn);
@@ -499,8 +413,10 @@
       speak("Bu hangi renk ve hangi hayvan?");
     }
 
-    micBtn.onclick = toggleVoiceCheck;
-    levelBtn.onclick = checkMicLevel;
+    recBtn.onclick = toggleRecord;
+    replayBtn.onclick = () => { if (recordedAudio) { recordedAudio.currentTime = 0; recordedAudio.play(); } };
+    approveOk.onclick = () => recordResult(true, `Aferin! ${currentItem.colorName} ${currentItem.animal}!`);
+    approveNo.onclick = () => recordResult(false, `Tekrar deneyelim! Bu ${currentItem.colorName} ${currentItem.animal}.`);
     animalCard.onclick = () => speak("Bu hangi renk ve hangi hayvan?");
     repeatBtn.onclick = () => speak("Bu hangi renk ve hangi hayvan?");
     resetBtn.onclick = () => {
